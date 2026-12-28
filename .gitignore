@@ -1,0 +1,7 @@
+# 依赖
+node_modules/
+
+# 其它
+__pycache__/
+*.pyc
+.DS_Store

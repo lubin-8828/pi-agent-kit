@@ -27,17 +27,16 @@ pi install E:/projects/workspace/pi-agent-kit
 | `extensions/flash-notify.ts` | 回答完毕 / 提问时调用 `flash_notify.exe` 闪屏提醒 | 本机 flash_notify |
 | `extensions/session-liveness-guard.ts` | 登记活跃会话，供 session-cleanup 判断 | 无 |
 | `extensions/tab-color-status.ts` | Windows Terminal 选项卡背景色反映 Agent 状态 | Windows Terminal |
-| `extensions/pi-tui-incremental.ts` | fullscreen TUI 长会话虚拟化 transcript 渲染（实验性）；设计文档与开发规范见 `docs/pi-tui-incremental/` | 无（使用宿主共享的 `@earendil-works/pi-tui` / `pi-coding-agent`） |
+| `extensions/pi-tui-incremental.ts` | fullscreen TUI 长会话虚拟化 transcript 渲染（实验性）；设计见 `DESIGN.md` §20 | 无（使用宿主共享的 `@earendil-works/pi-tui` / `pi-coding-agent`） |
 
 ## 目录结构
 
 ```
 pi-agent-kit/
 ├── package.json          # pi package 清单（pi.extensions + pi.skills）
-├── docs/
-│   └── pi-tui-incremental/
-│       ├── DESIGN.md     # pi-tui-incremental 设计文档
-│       └── CLAUDE.md     # pi-tui-incremental 开发规范
+├── README.md
+├── DESIGN.md             # 项目权威设计文档（按 skill 与 extension 分章）
+├── CLAUDE.md             # 面向 Agent 的项目说明与强制规则
 ├── extensions/
 │   ├── flash-notify.ts
 │   ├── pi-tui-incremental.ts

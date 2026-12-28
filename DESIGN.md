@@ -36,7 +36,7 @@ pi-agent-kit 是 lubin 的个人工作用 [pi](https://github.com/earendil-works
 | `tab-color-status` | extension | 用 Windows Terminal 选项卡背景色反映 Agent 运行状态 |
 | `pi-tui-incremental` | extension | fullscreen TUI 长会话的“绿色窗口”虚拟化 transcript 渲染（实验性） |
 
-范围原则：**非工作用、或非本人创建的 skill 不放进本仓库**，仍放在 `~/.pi/agent/skills/` 独立管理（当前如 `anysearch`、`rshell`、`suno-songwriter`、`song-to-lrc`、`lrc-to-mv`）。
+范围原则：**非工作用、或非本人创建的 skill 不放进本仓库**，仍放在 `~/.pi/agent/skills/` 独立管理（当前如 `anysearch`、`rshell`）；音乐类三个 skill（`suno-songwriter`、`song-to-lrc`、`lrc-to-mv`）另由独立 pi package [`music-kit`](https://github.com/lubin-8828/music-kit) 管理（受管克隆 `~/.pi/agent/git/github.com/lubin-8828/music-kit/skills/`），同样不在本仓库。
 
 ### 1.1 运行环境
 
@@ -276,8 +276,8 @@ pi 退出（session_shutdown）
 1. **单仓库打成 pi package，用 git 源安装（`git:git@github.com:lubin-8828/pi-agent-kit`）**
    - 原因：用户后续可能在别处修改这些 skill/extension，需要以 GitHub 仓库作为唯一分发与同步来源；pi 把包克隆到受管目录 `~/.pi/agent/git/github.com/lubin-8828/pi-agent-kit`，推送后 `pi update --extensions` 即可在任意机器同步。
    - 代价与约束：pi 更新 git 源包时会执行 `git clean -fdx`，清除受管克隆里所有未跟踪文件（包括运行 pi 时可能生成的 `package-lock.json` 等）；因此所有需交付内容（含 `dependences/notifyOne` 的二进制）必须提交进 git，受管克隆不存放任何未跟踪文件；本机开发仓库 `E:/projects/workspace/pi-agent-kit` 不直接参与加载，须 push 后 `pi update --extensions` 才生效。
-2. **只收工作用、本人创建的 skill；第三方/非工作 skill 留在 `~/.pi/agent/skills/`**
-   - 原因：避免把个人娱乐用途或外部维护的 skill 混进工作包维护面；保持包内资源都可控。
+2. **只收工作用、本人创建的 skill；第三方/非工作 skill 留在 `~/.pi/agent/skills/`，其余自建资源按主题另建包**
+   - 原因：避免把个人娱乐用途或外部维护的 skill 混进工作包维护面；保持包内资源都可控。音乐类三个 skill 已迁到独立 pi package `music-kit`（`git@github.com:lubin-8828/music-kit`），装好后同样从 `~/.pi/agent/git/github.com/lubin-8828/music-kit/skills/` 加载。
 3. **skill 通过相对路径调用自身脚本，用环境变量解析 agent 目录**
    - 原因：仓库可放在任意路径、可被 pi 以任意方式加载；脚本不依赖仓库绝对位置，默认值与 pi 自身目录约定一致。
 4. **session-liveness-guard 独立成小扩展，而不是把登记逻辑塞进清理脚本**
@@ -346,7 +346,7 @@ console.log(e.extensions.map(x => x.path ?? x.source));
 console.log("errors", e.errors);
 ```
 
-预期：skill 列表包含本包 3 个 skill（位于受管克隆 `~/.pi/agent/git/github.com/lubin-8828/pi-agent-kit/skills/`）、`~/.pi/agent/skills` 下的个人 skill 与 `council-mode`（来自 pi-subagents）；extension 列表包含本包 4 个扩展（位于同一受管克隆的 `extensions/`）；`diagnostics` 与 `errors` 均为空。验证时 `cwd` 用任意目录（如 `C:/Users/Administrator`），确保验证的是 pi 实际安装的受管克隆而非开发仓库。
+预期：skill 列表包含本包 3 个 skill（位于受管克隆 `~/.pi/agent/git/github.com/lubin-8828/pi-agent-kit/skills/`）、`music-kit` 包的 3 个音乐 skill（位于 `~/.pi/agent/git/github.com/lubin-8828/music-kit/skills/`）、`~/.pi/agent/skills` 下的个人 skill（`anysearch`、`rshell`）与 `council-mode`（来自 pi-subagents）；extension 列表包含本包 4 个扩展（位于同一受管克隆的 `extensions/`）；`diagnostics` 与 `errors` 均为空。验证时 `cwd` 用任意目录（如 `C:/Users/Administrator`），确保验证的是 pi 实际安装的受管克隆而非开发仓库。
 
 ### 9.4 各资源的调试方法
 
@@ -370,7 +370,7 @@ console.log("errors", e.errors);
 | # | 场景 | 预期 |
 |---|---|---|
 | 1 | `pi install git:git@github.com:lubin-8828/pi-agent-kit`（或本地开发仓库 push 后 `pi update --extensions`）再 `/reload` | 3 个 skill + 4 个 extension 全部从受管克隆加载，无 errors/diagnostics |
-| 2 | 只保留本仓库与 `~/.pi/agent/skills` 的个人 skill | 两者共存，不互相覆盖 |
+| 2 | 本仓库、`music-kit` 包与 `~/.pi/agent/skills` 的个人 skill 共存 | 全部加载，不互相覆盖 |
 | 3 | `session-cleanup` 默认 dry-run | 不修改任何文件，输出统计、已命名保留列表、最大 10 个可删项 |
 | 4 | `session-cleanup --apply` 时某会话有存活 guard 登记 | 该会话被保留；`--all` / `--name` 模式同样跳过并报告 |
 | 5 | `session-migrate` dry-run / `--apply` | 生成/执行正确计划；不覆盖已有目标；活跃会话硬链接迁移后登记更新、watcher 待原进程退出后清理 |

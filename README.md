@@ -1,6 +1,6 @@
 # pi-agent-kit
 
-lubin 的个人工作用 [pi](https://github.com/earendil-works/pi) coding agent 资源合集：**3 个 skill + 3 个 extension**，打成一个 pi package，集中管理、一次安装。
+lubin 的个人工作用 [pi](https://github.com/earendil-works/pi) coding agent 资源合集：**3 个 skill + 4 个 extension**，打成一个 pi package，集中管理、一次安装。
 
 非工作用、或非本人创建的 skill 不放进本仓库，仍放在 `~/.pi/agent/skills/` 独立管理。
 
@@ -27,14 +27,20 @@ pi install E:/projects/workspace/pi-agent-kit
 | `extensions/flash-notify.ts` | 回答完毕 / 提问时调用 `flash_notify.exe` 闪屏提醒 | 本机 flash_notify |
 | `extensions/session-liveness-guard.ts` | 登记活跃会话，供 session-cleanup 判断 | 无 |
 | `extensions/tab-color-status.ts` | Windows Terminal 选项卡背景色反映 Agent 状态 | Windows Terminal |
+| `extensions/pi-tui-incremental.ts` | fullscreen TUI 长会话虚拟化 transcript 渲染（实验性）；设计文档与开发规范见 `docs/pi-tui-incremental/` | 无（使用宿主共享的 `@earendil-works/pi-tui` / `pi-coding-agent`） |
 
 ## 目录结构
 
 ```
 pi-agent-kit/
 ├── package.json          # pi package 清单（pi.extensions + pi.skills）
+├── docs/
+│   └── pi-tui-incremental/
+│       ├── DESIGN.md     # pi-tui-incremental 设计文档
+│       └── CLAUDE.md     # pi-tui-incremental 开发规范
 ├── extensions/
 │   ├── flash-notify.ts
+│   ├── pi-tui-incremental.ts
 │   ├── session-liveness-guard.ts
 │   └── tab-color-status.ts
 └── skills/

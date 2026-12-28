@@ -12,7 +12,7 @@ pi-agent-kit 是 lubin 的个人工作用 pi coding agent 资源合集：**3 个
 | skill | `skills/session-cleanup` | 批量清理 pi 历史会话（默认只删未命名且未在使用） |
 | skill | `skills/session-migrate` | 迁移 pi 会话到另一工作目录（活跃会话走硬链接） |
 | extension | `extensions/session-liveness-guard.ts` | 登记活跃会话，供 `session-cleanup` 判断（**配套使用**） |
-| extension | `extensions/flash-notify.ts` | 回答完毕/提问时闪屏提醒 |
+| extension | `extensions/flash-notify.ts` | 回答完毕/提问时闪屏提醒；依赖 `dependences/notifyOne/` 工程构建的 `flash_notify.exe`（见 DESIGN.md §18.6） |
 | extension | `extensions/tab-color-status.ts` | Windows Terminal 选项卡背景色反映 Agent 状态 |
 | extension | `extensions/pi-tui-incremental.ts` | fullscreen TUI 长会话虚拟化 transcript 渲染（实验性） |
 
@@ -66,5 +66,6 @@ pi-agent-kit 是 lubin 的个人工作用 pi coding agent 资源合集：**3 个
 - **session-migrate 调试**：先 dry-run 再 `--apply`；只改会话首行 `cwd` 并迁移文件/更新 live 登记；活跃会话用硬链接 + detached watcher。
 - **pi-tui-incremental 调试**：运行中 `/tui-incremental` 查看状态（窗口、帧耗时、终端写入拆解、滚动输出优化与拒绝原因统计），`/tui-incremental reset` 清缓存重绘；代码中可访问 `globalThis.__piTuiIncremental.snapshot()`；修改 `extensions/pi-tui-incremental.ts` 后重启 pi 或 `/reload`（会先恢复上一代 hook/controller 再安装新代码）。
 - **测试安全**：pi-tui-incremental 的性能/回归验证必须使用真实会话的**副本**（禁止直接拿活跃真实会话做实验）；历史验证脚本与会话副本位于临时目录 `C:/Users/Administrator/AppData/Local/Temp/pi-tui-bench-917/`。
+- **flash-notify 依赖工程**：`dependences/notifyOne/` 是 `flash_notify.exe` 的源码与构建工程；`extensions/flash-notify.ts` 运行时按 PATH/注册表解析本机已安装的 exe，不会直接运行该目录里的 exe。改 exe 需改源码 → `build.bat` → 运行 `setup.exe` 安装才生效；`dependences/notifyOne/pi-extension/flash-notify.ts` 只是原始副本，不改它。
 - **修改流程**：先按规则 2 更新 `DESIGN.md` 对应章节（项目级或资源章节）→ 改代码 → 验证 → 检查 `README.md` 是否需要同步（安装方式、资源列表、目录结构）。
 - **非工作用/非本人创建的 skill**（如 anysearch、rshell、suno-songwriter、song-to-lrc、lrc-to-mv）不放进本仓库，留在 `~/.pi/agent/skills/` 独立管理。

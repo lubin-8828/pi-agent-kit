@@ -60,6 +60,16 @@ pi-agent-kit/
 ├── DESIGN.md                                     # 本文档（唯一权威设计依据）
 ├── CLAUDE.md                                     # 面向 Agent 的项目说明与强制规则
 ├── .gitignore                                    # 排除 node_modules / __pycache__ / *.pyc / .DS_Store
+├── dependences/
+│   └── notifyOne/                                # flash-notify 依赖的 flash_notify.exe 源码与构建工程（见 §18.6）
+│       ├── main.go                               # flash_notify.exe 主程序源码（Go + Win32）
+│       ├── setup/                                # setup.exe 安装器源码（内嵌 flash_notify.exe）
+│       ├── build.bat                             # 一键编译脚本
+│       ├── flash_notify.exe / setup.exe          # 编译产物
+│       ├── scripts/                              # 手动 install/uninstall 脚本
+│       ├── assets/                               # 图标与效果预览
+│       ├── docs/design.md                        # Flash Notify 原详细设计文档
+│       └── pi-extension/flash-notify.ts          # 扩展原始副本（非生效版本）
 ├── extensions/
 │   ├── flash-notify.ts                           # 闪屏提醒扩展
 │   ├── pi-tui-incremental.ts                     # fullscreen TUI 虚拟化渲染扩展（全部实现，2861 行）
@@ -287,7 +297,7 @@ pi 退出（session_shutdown）
 | `@earendil-works/pi-tui`（宿主共享） | pi-tui-incremental 使用的 TUI 组件/布局/渲染 API | 同上 |
 | Node.js（ESM `.mjs`、原生 TypeScript 擦除加载） | 运行 skill 脚本与扩展 | https://nodejs.org/ |
 | Git / GitHub | 仓库版本管理与分发（`git@github.com:lubin-8828/pi-agent-kit.git`） | — |
-| `flash_notify.exe` | `flash-notify` 闪屏提醒；解析顺序：`FLASH_NOTIFY_PATH` → `PATH`（`where`）→ 注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\flash_notify` 的 `InstallLocation` | 本机安装 |
+| `flash_notify.exe` | `flash-notify` 闪屏提醒；解析顺序：`FLASH_NOTIFY_PATH` → `PATH`（`where`）→ 注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\flash_notify` 的 `InstallLocation` | 本机安装；源码与构建工程位于 `dependences/notifyOne/`（关系见 §18.6） |
 | Windows Terminal | `tab-color-status` 的 OSC 4;264 选项卡背景色生效终端 | Windows Terminal 文档（其他终端会忽略） |
 | `pi` 私有 Symbols / 内部方法 | pi-tui-incremental 依赖 `Container[renderChildLines]` 等，按版本适配 | pi-tui 内部实现，无公开文档 |
 
@@ -875,6 +885,33 @@ flash(color):
 - 依赖：本机 `flash_notify.exe`（接受颜色参数，如 `#00d700`）、Windows `where.exe` 与 `reg.exe`；pi 扩展事件 `session_start` / `agent_end` / `agent_settled`；命令 `flash-notify`。
 - 验证：运行中 `/flash-notify status` 显示路径与开关；普通回答结束闪绿、末尾提问闪黄；`/flash-notify off` 后不闪，`/reload` 或恢复会话后仍关闭。
 - 限制：仅 Windows；无 exe 时静默待机（有 warning 通知）；提问判断是启发式，可能对非典型问法误判；`ONLY_TUI` 默认 false（后台模式也闪）。
+
+### 18.6 与 `dependences/notifyOne` 的关系
+
+`dependences/notifyOne/` 是 `flash_notify.exe` 的**源码与构建工程**（原独立项目 `E:\projects\plugins\notifyOne` 并入本仓库），`extensions/flash-notify.ts` 是它的**调用方**：
+
+```text
+extensions/flash-notify.ts（pi 扩展，本仓库维护的生效版本）
+        │ 运行时：spawn(flashPath, ["#RRGGBB"])，detached / windowsHide
+        ▼
+本机已安装的 flash_notify.exe（由 setup.exe 释放；解析顺序见 §18.3）
+        ▲ 构建产物来源
+依赖关系（运行时不经此路径）
+dependences/notifyOne/
+  ├── main.go / go.mod / rsrc.syso     -> 编译 flash_notify.exe
+  ├── setup/                           -> 编译 setup.exe（embed flash_notify.exe）
+  ├── build.bat                        -> 依次生成 rsrc.syso、flash_notify.exe、setup.exe
+  ├── scripts/                         -> install/uninstall 脚本（安装到本机并写 PATH/注册表）
+  ├── docs/design.md                   -> Flash Notify 原始详细设计（本文档 §18 为扩展侧权威设计）
+  └── pi-extension/flash-notify.ts     -> 扩展原始副本（与 extensions/flash-notify.ts 目前仅安装注释不同）
+```
+
+约定与边界：
+
+- **运行时契约**：`extensions/flash-notify.ts` 只负责以颜色参数调用 `flash_notify.exe` 并 detach；exe 闪烁 3 次后自行退出。扩展**不会**直接从 `dependences/notifyOne/` 启动 exe，而是按 §18.3 三级解析本机已安装的 exe。
+- **依赖方向单一**：`dependences/notifyOne/` 不依赖 pi 或 `extensions/flash-notify.ts`；`pi-extension/flash-notify.ts` 只是历史副本，**生效版本始终是 `extensions/flash-notify.ts`**，不要改副本。
+- **改动顺序**：若需调整 exe 行为或调用参数，按规则 2 先改本 DESIGN.md §18/§8，再改 `extensions/flash-notify.ts` 与 `dependences/notifyOne/` 源码；重新编译（`build.bat`）后运行 `setup.exe` 安装到本机（仅在仓库里更新 exe 不会让运行时生效）。
+- 原项目中的杂项文件 `nul`（内容为系统错误提示文本，非工程内容）未复制；其余源码、产物、脚本与文档完整保留。
 
 ---
 

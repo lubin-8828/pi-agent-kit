@@ -228,7 +228,7 @@ pi-init-project（独立）     纯指引型 skill，指导 Agent 生成/补齐�
     -> /reload 或重启 pi 后加载 3 个 skill + 4 个 extension
 本机开发（开发仓库 E:/projects/workspace/pi-agent-kit）：
   -> 在开发仓库修改 -> git commit -> git push origin main
-  -> pi update（pi 拉取最新提交并重新安装依赖；会先对受管克隆执行 git clean -fdx）
+  -> pi update --extensions（拉取最新提交并重新安装依赖；会先对受管克隆执行 git clean -fdx；仅更新本包可用 pi update git:git@github.com:lubin-8828/pi-agent-kit）
   -> pi 内执行 /reload（或重启 pi）
 卸载：
   -> pi remove git:git@github.com:lubin-8828/pi-agent-kit
@@ -274,8 +274,8 @@ pi 退出（session_shutdown）
 ## 7. 关键设计决策与原因（项目级）
 
 1. **单仓库打成 pi package，用 git 源安装（`git:git@github.com:lubin-8828/pi-agent-kit`）**
-   - 原因：用户后续可能在别处修改这些 skill/extension，需要以 GitHub 仓库作为唯一分发与同步来源；pi 把包克隆到受管目录 `~/.pi/agent/git/github.com/lubin-8828/pi-agent-kit`，推送后 `pi update` 即可在任意机器同步。
-   - 代价与约束：pi 更新 git 源包时会执行 `git clean -fdx`，清除受管克隆里所有未跟踪文件（包括运行 pi 时可能生成的 `package-lock.json` 等）；因此所有需交付内容（含 `dependences/notifyOne` 的二进制）必须提交进 git，受管克隆不存放任何未跟踪文件；本机开发仓库 `E:/projects/workspace/pi-agent-kit` 不直接参与加载，须 push 后 `pi update` 才生效。
+   - 原因：用户后续可能在别处修改这些 skill/extension，需要以 GitHub 仓库作为唯一分发与同步来源；pi 把包克隆到受管目录 `~/.pi/agent/git/github.com/lubin-8828/pi-agent-kit`，推送后 `pi update --extensions` 即可在任意机器同步。
+   - 代价与约束：pi 更新 git 源包时会执行 `git clean -fdx`，清除受管克隆里所有未跟踪文件（包括运行 pi 时可能生成的 `package-lock.json` 等）；因此所有需交付内容（含 `dependences/notifyOne` 的二进制）必须提交进 git，受管克隆不存放任何未跟踪文件；本机开发仓库 `E:/projects/workspace/pi-agent-kit` 不直接参与加载，须 push 后 `pi update --extensions` 才生效。
 2. **只收工作用、本人创建的 skill；第三方/非工作 skill 留在 `~/.pi/agent/skills/`**
    - 原因：避免把个人娱乐用途或外部维护的 skill 混进工作包维护面；保持包内资源都可控。
 3. **skill 通过相对路径调用自身脚本，用环境变量解析 agent 目录**
@@ -313,7 +313,7 @@ pi 退出（session_shutdown）
 
 - 本包无构建步骤、无本地 `node_modules` 依赖；扩展由 pi 加载器直接执行 `.ts`。
 - 安装（git 源，正式方式）：`pi install git:git@github.com:lubin-8828/pi-agent-kit`；开发时也可单次 `pi -e E:/projects/workspace/pi-agent-kit` 验证本地改动。
-- 更新：开发仓库 `git push origin main` 后执行 `pi update`，再 `/reload` 或重启 pi。
+- 更新：开发仓库 `git push origin main` 后执行 `pi update --extensions`（默认的 `pi update` 只更新 pi 自身），再 `/reload` 或重启 pi。
 - 生效：安装/更新/修改后执行 `/reload` 或重启 pi。
 
 ### 9.2 语法与静态检查
@@ -369,7 +369,7 @@ console.log("errors", e.errors);
 
 | # | 场景 | 预期 |
 |---|---|---|
-| 1 | `pi install git:git@github.com:lubin-8828/pi-agent-kit`（或本地开发仓库 push 后 `pi update`）再 `/reload` | 3 个 skill + 4 个 extension 全部从受管克隆加载，无 errors/diagnostics |
+| 1 | `pi install git:git@github.com:lubin-8828/pi-agent-kit`（或本地开发仓库 push 后 `pi update --extensions`）再 `/reload` | 3 个 skill + 4 个 extension 全部从受管克隆加载，无 errors/diagnostics |
 | 2 | 只保留本仓库与 `~/.pi/agent/skills` 的个人 skill | 两者共存，不互相覆盖 |
 | 3 | `session-cleanup` 默认 dry-run | 不修改任何文件，输出统计、已命名保留列表、最大 10 个可删项 |
 | 4 | `session-cleanup --apply` 时某会话有存活 guard 登记 | 该会话被保留；`--all` / `--name` 模式同样跳过并报告 |
@@ -1322,7 +1322,7 @@ ScrollView.scrollBy / scrollTo / scrollToStart / scrollToEnd
 #### 加载方式
 
 - 单次尝试：`pi -e E:/projects/workspace/pi-agent-kit`；仅加载本扩展时也可 `pi -e E:/projects/workspace/pi-agent-kit/extensions/pi-tui-incremental.ts`。
-- 持久安装（git 源）：`pi install git:git@github.com:lubin-8828/pi-agent-kit`（随 pi-agent-kit 包加载；pi 克隆到受管目录，开发仓库改动需 push 后 `pi update`）。
+- 持久安装（git 源）：`pi install git:git@github.com:lubin-8828/pi-agent-kit`（随 pi-agent-kit 包加载；pi 克隆到受管目录，开发仓库改动需 push 后 `pi update --extensions`）。
 
 #### 调试命令
 

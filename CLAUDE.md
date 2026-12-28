@@ -58,7 +58,7 @@ pi-agent-kit 是 lubin 的个人工作用 pi coding agent 资源合集：**3 个
 
 ## 开发速览
 
-- **安装/更新**：正式安装 `pi install git:git@github.com:lubin-8828/pi-agent-kit`，pi 克隆到受管目录 `~/.pi/agent/git/github.com/lubin-8828/pi-agent-kit`；本机开发仓库 `E:/projects/workspace/pi-agent-kit` 改动后 `git push origin main` → `pi update` → `/reload` 或重启 pi。pi 更新 git 源时会 `git clean -fdx` 清理受管克隆的未跟踪文件，因此交付内容必须全部进 git、受管克隆勿放未跟踪文件。单次尝试本地改动：`pi -e E:/projects/workspace/pi-agent-kit`。
+- **安装/更新**：正式安装 `pi install git:git@github.com:lubin-8828/pi-agent-kit`，pi 克隆到受管目录 `~/.pi/agent/git/github.com/lubin-8828/pi-agent-kit`；本机开发仓库 `E:/projects/workspace/pi-agent-kit` 改动后 `git push origin main` → `pi update --extensions`（默认 `pi update` 只更新 pi 自身）→ `/reload` 或重启 pi。pi 更新 git 源时会 `git clean -fdx` 清理受管克隆的未跟踪文件，因此交付内容必须全部进 git、受管克隆勿放未跟踪文件。单次尝试本地改动：`pi -e E:/projects/workspace/pi-agent-kit`。
 - **package 清单**：仓库根 `package.json`（`pi.extensions: ["./extensions"]`、`pi.skills: ["./skills"]`、`name: "pi-agent-kit"`、`peerDependencies` 声明宿主 `@earendil-works/pi-tui` 与 `@earendil-works/pi-coding-agent`）。**禁止**把宿主包放进 `dependencies` 或打包副本；无构建步骤。
 - **语法检查**：`node --check extensions/pi-tui-incremental.ts`；修改脚本后 `node --check skills/session-cleanup/scripts/clean-sessions.mjs`、`node --check skills/session-migrate/scripts/migrate-session.mjs`。
 - **资源加载验证**：用 `@earendil-works/pi-coding-agent/dist/core/resource-loader.js` 的 `DefaultResourceLoader`（cwd 为仓库根、agentDir 为 `C:/Users/Administrator/.pi/agent`）`reload()` 后检查 `getSkills()`（`skills` + `diagnostics`）与 `getExtensions()`（`extensions` + `errors`），预期加载 3 个包内 skill + 4 个包内 extension 且 `diagnostics`/`errors` 为空（完整脚本见 `DESIGN.md` §9.3）。

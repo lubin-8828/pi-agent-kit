@@ -56,7 +56,6 @@ pi-agent-kit 是 lubin 的个人工作用 [pi](https://github.com/earendil-works
 ```
 pi-agent-kit/
 ├── package.json                                  # pi package 清单（pi.extensions + pi.skills + peerDependencies）
-├── README.md                                     # 面向人的安装与内容说明
 ├── DESIGN.md                                     # 本文档（唯一权威设计依据）
 ├── CLAUDE.md                                     # 面向 Agent 的项目说明与强制规则
 ├── .gitignore                                    # 排除 node_modules / __pycache__ / *.pyc / .DS_Store
@@ -271,7 +270,7 @@ pi 退出（session_shutdown）
 ## 7. 关键设计决策与原因（项目级）
 
 1. **单仓库打成 pi package，用本地路径安装而不是 git 源安装**
-   - 原因：pi 更新 git 源包时会执行 `git clean -fdx`，删除安装目录里所有未跟踪文件（可能包括本地生成物/大文件）；本地路径安装配合 `git pull` 更新可控且不会触发清理。README 已明确提醒。
+   - 原因：pi 更新 git 源包时会执行 `git clean -fdx`，删除安装目录里所有未跟踪文件（可能包括本地生成物/大文件）；本地路径安装配合 `git pull` 更新可控且不会触发清理（CLAUDE.md 开发速览已明确提醒）。
 2. **只收工作用、本人创建的 skill；第三方/非工作 skill 留在 `~/.pi/agent/skills/`**
    - 原因：避免把个人娱乐用途或外部维护的 skill 混进工作包维护面；保持包内资源都可控。
 3. **skill 通过相对路径调用自身脚本，用环境变量解析 agent 目录**
@@ -355,7 +354,7 @@ console.log("errors", e.errors);
 
 1. 动手前先读本文件与 `CLAUDE.md`。
 2. 改行为前先改本文件对应章节（§13–§20 对应资源，项目级约定改 §3–§7），保证自洽，再改代码。
-3. 完成后按 §10 与对应资源章节的验收项验证，并同步更新 README（若安装方式/内容列表变化）。
+3. 完成后按 §10 与对应资源章节的验收项验证。
 4. 提交前确认 `git status` 不含临时文件/会话内容；推送用 `git push origin main`（SSH 即可，HTTPS 需要本机代理）。
 
 ---

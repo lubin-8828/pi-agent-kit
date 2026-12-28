@@ -67,5 +67,5 @@ pi-agent-kit 是 lubin 的个人工作用 pi coding agent 资源合集：**3 个
 - **pi-tui-incremental 调试**：运行中 `/tui-incremental` 查看状态（窗口、帧耗时、终端写入拆解、滚动输出优化与拒绝原因统计），`/tui-incremental reset` 清缓存重绘；代码中可访问 `globalThis.__piTuiIncremental.snapshot()`；修改 `extensions/pi-tui-incremental.ts` 后重启 pi 或 `/reload`（会先恢复上一代 hook/controller 再安装新代码）。
 - **测试安全**：pi-tui-incremental 的性能/回归验证必须使用真实会话的**副本**（禁止直接拿活跃真实会话做实验）；历史验证脚本与会话副本位于临时目录 `C:/Users/Administrator/AppData/Local/Temp/pi-tui-bench-917/`。
 - **flash-notify 依赖工程**：`dependences/notifyOne/` 是 `flash_notify.exe` 的源码与构建工程；`extensions/flash-notify.ts` 运行时按 PATH/注册表解析本机已安装的 exe，不会直接运行该目录里的 exe。改 exe 需改源码 → `build.bat` → 运行 `setup.exe` 安装才生效；`dependences/notifyOne/pi-extension/flash-notify.ts` 只是原始副本，不改它。
-- **修改流程**：先按规则 2 更新 `DESIGN.md` 对应章节（项目级或资源章节）→ 改代码 → 验证 → 检查 `README.md` 是否需要同步（安装方式、资源列表、目录结构）。
+- **修改流程**：先按规则 2 更新 `DESIGN.md` 对应章节（项目级或资源章节）→ 改代码 → 验证 → 检查相关文档是否需要同步（安装方式、资源列表、目录结构）。
 - **非工作用/非本人创建的 skill**（如 anysearch、rshell、suno-songwriter、song-to-lrc、lrc-to-mv）不放进本仓库，留在 `~/.pi/agent/skills/` 独立管理。
